@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="今天穿什麼">
+  <meta name="description" content="依照台南天氣，提供成人與兒童每日穿搭建議。">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>今天穿什麼</title>
+  <style>
+    :root{--bg:#f6f3ed;--card:#fff;--ink:#26332f;--muted:#718078;--green:#527d6c;--mint:#e8f0e9;--line:#e8e8e1;--orange:#f5e5d4}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .app{max-width:520px;margin:auto;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 14px}
+    .brand{font-size:22px;font-weight:800;letter-spacing:.3px}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .pill{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font-size:13px;color:var(--green)}
+    .hero{background:linear-gradient(135deg,#e4eee7,#f7eee3);border-radius:26px;padding:22px;margin:8px 0 16px;position:relative;overflow:hidden}
+    .hero-top{display:flex;justify-content:space-between;align-items:flex-start}.date{font-size:13px;color:var(--muted)}.weather-icon{font-size:44px}
+    .temp{font-size:54px;font-weight:750;letter-spacing:-2px;margin:2px 0}.condition{font-size:15px}
+    .range{font-size:13px;color:var(--muted);margin-top:5px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+    .stat{background:#ffffffa8;border-radius:14px;padding:10px 8px}.stat b{display:block;font-size:16px}.stat span{font-size:11px;color:var(--muted)}
+    .section-title{font-size:17px;font-weight:750;margin:22px 2px 10px}
+    .card{background:var(--card);border:1px solid #eeeee8;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 5px 18px #344a3d08}
+    .card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.avatar{width:40px;height:40px;border-radius:14px;background:var(--mint);display:grid;place-items:center;font-size:22px}
+    .card-head strong{font-size:16px}.card-head small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .outfit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .piece{background:#f7f8f4;border-radius:14px;padding:12px 8px;text-align:center;min-height:90px}
+    .piece .emoji{font-size:26px;display:block;margin-bottom:7px}.piece b{font-size:12px;display:block}.piece small{font-size:11px;color:var(--muted)}
+    .tip{background:var(--orange);border-radius:13px;padding:11px 12px;font-size:13px;line-height:1.55;margin-top:12px}
+    .alert{border-left:4px solid #d89a56;background:#fff8ef;border-radius:12px;padding:12px 13px;font-size:13px;line-height:1.5;margin:12px 0}
+    .actions{display:flex;gap:9px;margin:15px 0}.btn{border:0;border-radius:14px;padding:13px 14px;font-weight:700;font-size:14px;flex:1;background:var(--green);color:white}.btn.secondary{background:white;color:var(--green);border:1px solid var(--line)}
+    .foot{text-align:center;color:var(--muted);font-size:11px;line-height:1.6;padding:12px}
+    .loading{color:var(--muted);font-size:13px}.error{color:#a64d3e;font-size:13px}
+    @media(min-width:520px){.app{padding-top:24px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><div class="brand">今天穿什麼 ☀️</div><div class="sub">讓天氣幫你決定今天怎麼穿</div></div>
+    <div class="pill" id="place">📍 台南</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-top"><div><div class="date" id="today">正在讀取日期…</div><div class="temp" id="temperature">--°</div><div class="condition" id="condition">正在取得天氣…</div><div class="range" id="range">最高 --° ・最低 --°</div></div><div class="weather-icon" id="weatherIcon">🌤️</div></div>
+    <div class="stats">
+      <div class="stat"><b id="feels">--°</b><span>體感溫度</span></div>
+      <div class="stat"><b id="rain">--%</b><span>降雨機率</span></div>
+      <div class="stat"><b id="wind">--</b><span>風速 km/h</span></div>
+    </div>
+  </section>
+
+  <div id="message" class="loading">正在載入台南天氣資料…</div>
+  <div class="section-title">今日穿搭建議</div>
+  <section class="card">
+    <div class="card-head"><div class="avatar">🧑</div><div><strong>成人穿搭</strong><small>舒適、透氣，依早晚溫差調整</small></div></div>
+    <div class="outfit" id="adult"></div><div class="tip" id="adultTip">天氣資料載入後，會提供今天的穿搭建議。</div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div class="avatar">🧒</div><div><strong>兒童穿搭</strong><small>以活動時不悶熱、流汗後不著涼為原則</small></div></div>
+    <div class="outfit" id="child"></div><div class="tip" id="childTip">小朋友活動量較大，建議採方便穿脫的分層穿法。</div>
+  </section>
+  <div id="alerts"></div>
+  <div class="actions">
+    <button class="btn" id="refresh">重新整理天氣</button>
+    <button class="btn secondary" id="notify">啟用每日 07:00 通知</button>
+  </div>
+  <div id="pushStatus" class="foot">每日 07:00 推播：尚未啟用。請先將 App 加入 iPhone 主畫面，再開啟通知。</div><div class="actions"><button class="btn secondary" id="copySubscription" style="display:none">複製推播訂閱資料</button></div><div class="foot">天氣資料來源：Open-Meteo。穿搭建議為生活參考。每日推播需完成 GitHub Actions 設定，詳見 README。</div>
+</div>
+<script src="./config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const lat=22.9997, lon=120.2270;
+const labels={0:"晴朗",1:"大致晴朗",2:"局部多雲",3:"陰天",45:"有霧",48:"霧氣",51:"零星毛毛雨",53:"毛毛雨",55:"較強毛毛雨",61:"小雨",63:"中雨",65:"大雨",80:"短暫陣雨",81:"陣雨",82:"強陣雨",95:"雷雨",96:"雷雨伴冰雹",99:"強雷雨"};
+const icons={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",51:"🌦️",53:"🌦️",55:"🌧️",61:"🌧️",63:"🌧️",65:"🌧️",80:"🌦️",81:"🌧️",82:"⛈️",95:"⛈️",96:"⛈️",99:"⛈️"};
+function pieces(el,arr){$(el).innerHTML=arr.map(x=>`<div class="piece"><span class="emoji">${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join("")}
+function recommend(t,low,high,rain,wind,code){
+  let warm=t>=29, cool=t<20, rainy=rain>=45||[51,53,55,61,63,65,80,81,82,95,96,99].includes(code);
+  let adult=[
+    [warm?"👕":"🧥",warm?"透氣短袖":cool?"薄針織／長袖":"薄長袖",warm?"涼爽材質":cool?"注意保暖":"可視體感調整"],
+    [warm?"🩳":"👖",warm?"薄長褲／短褲":"長褲", "選擇舒適好活動"],
+    [rainy?"☂️":(low<22||high-low>=8)?"🧥":"👜",rainy?"折傘／雨衣":(low<22||high-low>=8)?"薄外套":"可不帶外套",rainy?"外出備雨具":"早晚備用"]
+  ];
+  let child=[
+    [warm?"👕":"🧥",warm?"吸汗短袖":cool?"長袖上衣":"薄長袖", "棉質／排汗材質"],
+    [warm?"🩳":"👖",warm?"薄長褲":"長褲", "方便跑跳活動"],
+    [rainy?"🌂":(low<22||high-low>=8)?"🧥":"🧢",rainy?"輕便雨衣":(low<22||high-low>=8)?"可穿脫薄外套":"遮陽帽", "依戶外時間調整"]
+  ];
+  pieces("adult",adult); pieces("child",child);
+  $("adultTip").textContent=rainy?"有降雨機會，出門帶傘；若早晚偏涼，可加一件薄外套。":cool?"氣溫較低，建議長袖搭配薄外套，留意早晚保暖。":warm?"天氣偏熱，選透氣、吸汗材質；室內冷氣較強可備薄外套。":"以薄長袖或短袖加可穿脫外套為主，依早晚溫差調整。";
+  $("childTip").textContent=warm?"小朋友活動量大，穿吸汗透氣衣物即可；流汗後適時擦乾、更換濕衣。":cool?"建議洋蔥式穿法，外套方便穿脫；摸後頸確認是否過熱或受涼。":"以方便活動、方便穿脫為主；不要只看大人感覺，留意孩子後頸是否出汗。";
+  let a=[]; if(rain>=50)a.push("降雨機率偏高，外出記得帶傘或兒童雨衣。"); if(wind>=25)a.push("風勢較強，戶外活動注意防風。"); if(high-low>=8)a.push("今日早晚溫差較大，建議採分層穿搭。"); if(t>=32)a.push("高溫提醒：避免長時間曝曬並適時補充水分。"); if(a.length){$("alerts").innerHTML='<div class="alert">⚠️ '+a.join(" ")+'</div>';}else{$("alerts").innerHTML="";}
+}
+async function load(){
+  $("message").className="loading"; $("message").textContent="正在更新台南天氣…";
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=Asia%2FTaipei&forecast_days=1`;
+    const r=await fetch(url); if(!r.ok) throw new Error("天氣服務暫時無法使用"); const d=await r.json();
+    const c=d.current, day=d.daily, idx=0, rain=Math.max(day.precipitation_probability_max?.[idx]??0,c.precipitation>0?70:0), code=c.weather_code, t=Math.round(c.temperature_2m), low=Math.round(day.temperature_2m_min[idx]), high=Math.round(day.temperature_2m_max[idx]), wind=Math.round(c.wind_speed_10m);
+    $("today").textContent=new Intl.DateTimeFormat("zh-TW",{dateStyle:"full",timeZone:"Asia/Taipei"}).format(new Date());
+    $("temperature").textContent=t+"°"; $("condition").textContent=labels[code]||"天氣變化中"; $("weatherIcon").textContent=icons[code]||"🌤️";
+    $("range").textContent=`最高 ${high}° ・最低 ${low}°`; $("feels").textContent=Math.round(c.apparent_temperature)+"°"; $("rain").textContent=rain+"%"; $("wind").textContent=wind;
+    recommend(t,low,high,rain,wind,code);
+    $("message").textContent="已更新｜台南市"; $("message").className="loading";
+    localStorage.setItem("outfit-last-update",Date.now());
+  }catch(e){$("message").textContent="目前無法取得即時天氣，請確認網路後重新整理。";$("message").className="error";}
+}
+$("refresh").addEventListener("click",load);
+function urlBase64ToUint8Array(base64String){
+  const padding="=".repeat((4-base64String.length%4)%4);
+  const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+  const raw=atob(base64); return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+}
+let currentSubscription=null;
+async function setupPush(){
+  const status=$("pushStatus");
+  if(!window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){
+    status.textContent="此環境不支援網頁推播。請用 iPhone Safari 將網站加入主畫面，再從主畫面開啟 App。"; return;
+  }
+  if(!window.OUTFIT_VAPID_PUBLIC_KEY || window.OUTFIT_VAPID_PUBLIC_KEY.includes("請填入")){
+    status.textContent="尚未設定 VAPID 公開金鑰。請依 README 設定 config.js 後重新部署。"; return;
+  }
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    currentSubscription=await reg.pushManager.getSubscription();
+    if(currentSubscription){status.textContent="這台 iPhone 已建立推播訂閱。若尚未完成 GitHub Secret 設定，請複製訂閱資料並貼入 PUSH_SUBSCRIPTION。";$("copySubscription").style.display="block";}
+  }catch(e){status.textContent="讀取推播狀態失敗："+e.message;}
+}
+$("notify").addEventListener("click",async()=>{
+  try{
+    if(!window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window)){alert("請先用 Safari 將 HTTPS 網站加入主畫面，再從主畫面開啟 App。");return;}
+    if(!window.OUTFIT_VAPID_PUBLIC_KEY || window.OUTFIT_VAPID_PUBLIC_KEY.includes("請填入")){alert("請先依 README 設定 VAPID 公開金鑰並重新部署。");return;}
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted"){alert("尚未允許通知。請在 iPhone 設定中允許此網頁 App 通知。");return;}
+    const reg=await navigator.serviceWorker.ready;
+    currentSubscription=await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(window.OUTFIT_VAPID_PUBLIC_KEY)});
+    $("pushStatus").textContent="推播訂閱已建立！下一步：複製訂閱資料，貼到 GitHub Repository → Settings → Secrets and variables → Actions → New repository secret，名稱設為 PUSH_SUBSCRIPTION。";
+    $("copySubscription").style.display="block";
+    alert("這台 iPhone 已完成推播訂閱。還差 GitHub PUSH_SUBSCRIPTION 設定，完成後每天早上約 07:00 推播。");
+  }catch(e){alert("啟用推播失敗："+e.message);}
+});
+$("copySubscription").addEventListener("click",async()=>{
+  if(!currentSubscription) return;
+  try{await navigator.clipboard.writeText(JSON.stringify(currentSubscription.toJSON()));alert("已複製。請貼到 GitHub Actions Secret：PUSH_SUBSCRIPTION。這是私人推播資料，請勿公開分享。");}
+  catch(e){alert("無法自動複製，請使用瀏覽器分享或剪貼簿功能。");}
+});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").then(setupPush).catch(e=>{$("pushStatus").textContent="Service Worker 註冊失敗："+e.message;});
+load();
+</script>
+</body>
+</html>

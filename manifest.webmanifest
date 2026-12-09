@@ -1,0 +1,14 @@
+{
+  "name": "今天穿什麼",
+  "short_name": "今天穿什麼",
+  "description": "依照台南天氣提供休閒日常穿搭建議與每日提醒",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ed",
+  "theme_color": "#f6f3ed",
+  "lang": "zh-TW",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
